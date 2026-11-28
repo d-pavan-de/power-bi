@@ -56,7 +56,7 @@ Checked by hand with 2009 selected: 140 failures, prior year 25, YoY change 115 
 
 ### Trends
 
-![Trends page with 2015 selected](images/trends-page.png)
+![Trends page with 2009 selected](images/trends-page.png)
 
 - **Year slicer** (years with failures only)
 - **Card:** Failures YTD
