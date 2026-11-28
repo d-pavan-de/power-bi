@@ -8,6 +8,8 @@ A Power BI Desktop report on US bank failures since 2000, built on a star-schema
 
 ## Semantic model
 
+![Model view: star schema](images/model-view.png)
+
 A star schema: one fact table and three dimensions, all one-to-many relationships with single filter direction.
 
 | Table | Type | Grain / key | Built with |
@@ -38,7 +40,9 @@ Model hygiene:
 | Running Total | Cumulative failures since the first date | `CALCULATE([Failed Banks Count], FILTER(ALL('Calendar'[Date]), 'Calendar'[Date] <= MAX('Calendar'[Date])))` |
 | Crisis Failures 2008-2012 | Fixed crisis window (replaces the year filter) | `CALCULATE([Failed Banks Count], 'Calendar'[Year] >= 2008, 'Calendar'[Year] <= 2012)` |
 | Distinct Acquirers | How many institutions took over failed banks | `DISTINCTCOUNT('failed-banks'[Acquiring Institution])` |
-| State Rank | Rank of each state by failures | `RANKX(ALL('Dim Location'[State]), [Failed Banks Count])` |
+| State Rank | Rank of each state by failures; blank on the total row and for states with no failures | `IF(HASONEVALUE('Dim Location'[State]) && NOT ISBLANK([Failed Banks Count]), RANKX(ALL('Dim Location'[State]), [Failed Banks Count]))` |
+
+Note: in the model, the `State` and `Acquiring Institution` columns keep a trailing non-breaking space from the FDIC CSV header; it is left out above for readability.
 
 Checked by hand with 2009 selected: 140 failures, prior year 25, YoY change 115 (460%), YTD reaching 140 in December.
 
@@ -52,9 +56,12 @@ Checked by hand with 2009 selected: 140 failures, prior year 25, YoY change 115 
 
 ### Trends
 
+![Trends page with 2015 selected](images/trends-page.png)
+
 - **Year slicer** (years with failures only)
 - **Card:** Failures YTD
 - **Line chart:** failures vs prior year by year (interaction with the slicer turned off, so every year stays visible)
+- **Line chart:** running total by date (reaches all 578 failures; the steep part is the 2009–2011 crisis)
 - **Tables:** by year (prior year, YoY, crisis window, distinct acquirers), by state (% of all, % of year, rank), by month (YTD, running total)
 
 ### Tooltip page
