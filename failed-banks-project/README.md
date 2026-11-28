@@ -62,6 +62,7 @@ Checked by hand with 2009 selected: 140 failures, prior year 25, YoY change 115 
 - **Card:** Failures YTD
 - **Line chart:** failures vs prior year by year (interaction with the slicer turned off, so every year stays visible)
 - **Line chart:** running total by date (reaches all 578 failures; the steep part is the 2009–2011 crisis)
+- **Bar chart:** top 6 acquirers of failed banks, all years (from `Dim Acquirer`; Top N filter by `Failed Banks Count`, placeholder "No Acquirer" excluded, slicer interaction off)
 - **Tables:** by year (prior year, YoY, crisis window, distinct acquirers), by state (% of all, % of year, rank), by month (YTD, running total)
 
 ### Tooltip page
@@ -74,3 +75,5 @@ Checked by hand with 2009 selected: 140 failures, prior year 25, YoY change 115 
 - Choosing the denominator of a "% of total" is a business question: `ALL('failed-banks')` vs `ALL('Dim Location'[State])`.
 - Time intelligence needs a continuous, marked date table; blank is not zero (the first year's YoY change equals its full count).
 - `RANKX` needs `ALL()` over the column it ranks, otherwise every row ranks 1.
+- Data quality: the biggest "acquirer" was the placeholder **No Acquirer** (failures where no bank took over). It is excluded on the chart; in production I'd clean it in Power Query, because `Distinct Acquirers` counts it as one more acquirer.
+- Top N keeps ties: in a quiet year every acquirer tied on one failure, so "top 6" returned 17 bars. Showing the chart across all years fixed that.
